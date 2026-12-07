@@ -7,6 +7,8 @@
 렌더러는 **PBR 기반 Hybrid Rendering (Deferred + Forward)** 구조로 설계하였으며,
 Opaque / Transparent 객체의 특성에 따라 렌더링 경로를 분리하고 Multi-Pass Pipeline을 통해 Shadow, Lighting, Decal, Effect, HDR 및 Post Processing을 처리합니다.
 
+<p align="center"><img src="0_Docs/images/result.png" alt="Final Render Result" width="800"></p>
+
 ---
 
 ## 📌 Renderer Overview
@@ -135,6 +137,8 @@ Transparent  → Forward Rendering
 
 전체 렌더링 파이프라인은 다음 순서로 진행됩니다.
 
+<p align="center"><img src="0_Docs/images/pipeline.png" alt="Render Pipeline"></p>
+
 ```text
 1. Shadow Depth Only Pass
            │
@@ -191,6 +195,8 @@ Depth Only Rendering
 Shadow Depth Texture
 ```
 
+<p align="center"><img src="0_Docs/images/shadow_depth.png" alt="Shadow Depth Texture" width="500"></p>
+
 생성된 Shadow Depth Texture는 이후 PBR Lighting 단계에서 Shadow 판정에 사용합니다.
 
 Shadow 경계의 Aliasing을 완화하기 위해 **PCF (Percentage Closer Filtering)** 를 적용합니다.
@@ -217,6 +223,8 @@ Opaque 객체의 Geometry 정보를 MRT를 통해 여러 개의 Render Target에
              Deferred Lighting
 ```
 
+<p align="center"><img src="0_Docs/images/gbuffer.png" alt="G-Buffer (MRT)" width="800"></p>
+
 이 단계에서는 최종 Lighting 결과를 계산하지 않고, 이후 Lighting에 필요한 Surface 정보를 Screen Space Buffer에 저장합니다.
 
 이를 통해 Geometry Rendering과 Lighting 계산을 분리합니다.
@@ -233,6 +241,8 @@ Scene의 표면 위에 추가적인 Texture 정보를 표현하기 위한 Decal 
 Screen Space Decal
 Stencil Masked Decal
 ```
+
+<p align="center"><img src="0_Docs/images/decal.png" alt="Decal Pass" width="800"></p>
 
 Screen Space 정보를 이용하여 이미 렌더링된 Geometry 표면에 Decal을 적용하며, Stencil Mask를 활용하여 Decal 적용 영역을 제한할 수 있도록 구성했습니다.
 
@@ -269,6 +279,8 @@ Information   Information
           ▼
      Scene Color
 ```
+
+<p align="center"><img src="0_Docs/images/deferred_lighting.png" alt="Deferred Lighting + Shadow" width="800"></p>
 
 ---
 
@@ -315,6 +327,8 @@ PBR Lighting
 
 Stencil Buffer를 이용해 실제 Light의 영향을 받는 영역을 제한하고, 해당 Pixel에 대해서만 Lighting Shader가 실행되도록 구성했습니다.
 
+<p align="center"><img src="0_Docs/images/lighting_volume.gif" alt="Lighting Volume Debug" width="800"></p>
+
 ---
 
 # 5. Skybox Pass
@@ -333,6 +347,8 @@ Environment
          ▼
    PBR Environment Lighting
 ```
+
+<p align="center"><img src="0_Docs/images/skybox.png" alt="Skybox / IBL" width="800"></p>
 
 ---
 
@@ -359,6 +375,8 @@ Scene Color
 
 이를 통해 Deferred Rendering의 구조적인 Alpha Blending 문제를 해결하도록 설계했습니다.
 
+<p align="center"><img src="0_Docs/images/transparent.png" alt="Forward Transparent" width="800"></p>
+
 ---
 
 # 7. Effect / Particle Pass
@@ -374,6 +392,8 @@ Effect
 ```
 
 Scene Geometry 및 Transparent Rendering 이후 Effect를 합성하도록 구성했습니다.
+
+<p align="center"><img src="0_Docs/images/particle.png" alt="Effect / Particle" width="800"></p>
 
 ---
 
